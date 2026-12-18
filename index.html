@@ -1,50 +1,158 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101319"><title>Warclock — Torn War Tracker</title>
-<style>
-:root{color-scheme:dark;--bg:#101319;--panel:#171c25;--line:#2b3442;--text:#edf1f7;--muted:#9ba8b9;--accent:#9effbc;--green:#9effbc;--red:#ff7784;--orange:#ffae71;--yellow:#f6db83;--blue:#91bafa;--gray:#a1aaba}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#23392f50,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button,input,select{border:1px solid var(--line);border-radius:9px;background:#202732;color:var(--text);padding:10px 14px;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}button:hover{border-color:#6b7e8f;background:#29343d}button:active{transform:scale(.97)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--accent);color:#10281b;border-color:transparent;font-weight:750}.primary:hover{background:#b9ffd0;color:#10281b}.shell{max-width:1280px;margin:auto;padding:0 32px 50px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;height:88px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:13px;font-size:20px;font-weight:800;letter-spacing:-.6px}.mark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #597b67;background:#283c32;color:var(--accent);border-radius:12px;font-size:23px}.brand small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}.header-buttons,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.connection{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}.connection i{width:7px;height:7px;border-radius:100%;background:#f6db83;box-shadow:0 0 12px #f6db8360}.connection.live i{background:var(--green);box-shadow:0 0 12px #9effbc70}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:36px 0 20px}h1{font-size:34px;line-height:1.14;letter-spacing:-1.4px;margin:0 0 7px}p{margin:0;color:var(--muted)}.label{letter-spacing:1.5px;font-size:11px;text-transform:uppercase;font-weight:750;color:var(--muted)}.war{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid #344b3d;border-radius:16px;background:linear-gradient(115deg,#18251f,#171e26 60%);padding:25px;gap:25px;position:relative;overflow:hidden;box-shadow:0 12px 40px #0002}.war:before{content:"";position:absolute;height:2px;top:0;left:0;width:100%;background:linear-gradient(90deg,transparent,#81cc9d,transparent);opacity:.65}.faction{display:flex;flex-direction:column;justify-content:center;gap:7px}.faction strong{font-size:21px;font-weight:700;overflow-wrap:anywhere}.enemy{text-align:right}.war-center{text-align:center;min-width:0}.war-timer{font-size:clamp(25px,4vw,46px);font-weight:740;font-variant-numeric:tabular-nums;letter-spacing:-1.8px;white-space:nowrap;line-height:1.4;color:var(--accent);text-shadow:0 0 25px #9effbc26}.score{font-size:13px;color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 32px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px 19px;transition:transform .2s,border-color .2s}.metric:hover{transform:translateY(-3px);border-color:#4d6058}.metric strong{display:block;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:8px}.metric.ready strong{color:var(--green)}.metric.critical strong{color:var(--red)}.metric.next strong{color:var(--yellow)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}h2{font-size:20px;letter-spacing:-.5px;margin:0}h3{font-size:15px;margin:0}.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tabs{display:flex;background:#151a22;border:1px solid var(--line);border-radius:10px;padding:4px;gap:3px}.tabs button{border:0;background:transparent;color:var(--muted);padding:7px 12px;font-size:14px}.tabs button.selected{background:#29372f;color:var(--accent)}.search{width:205px;background:#151a22}.panel{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel);box-shadow:0 12px 35px #0002}.group{padding:16px 19px 10px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:1px;font-weight:750;text-transform:uppercase;background:#151a22}.group.green{color:var(--green)}.group.red{color:var(--red)}.gridhead,.row{display:grid;grid-template-columns:minmax(160px,1.6fr) 1fr minmax(115px,.8fr) minmax(104px,.8fr) 84px;gap:15px;align-items:center}.gridhead{background:#141922;padding:12px 20px;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1.1px}.row{padding:16px 20px;min-height:86px;border-bottom:1px solid #2b344285;position:relative;transition:background .2s,box-shadow .3s;animation:appear .28s ease both}.row:hover{background:#202831}.row:last-child{border-bottom:0}.row[data-priority=critical]{box-shadow:inset 3px 0 var(--red);background:linear-gradient(90deg,#ff778410,transparent 44%);animation:urgent 2.5s ease-in-out infinite}.row[data-priority=ready]{box-shadow:inset 3px 0 var(--green)}@keyframes urgent{50%{background-color:#ff77840c}}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.person{display:flex;align-items:center;gap:12px;min-width:0}.avatar{width:42px;height:42px;flex:none;border-radius:10px;background:#283741;border:1px solid #3b4a56;display:grid;place-items:center;font-weight:750;color:#bfccd9}.person strong{display:block;overflow-wrap:anywhere}.person small{color:var(--muted);font-size:12px}.pill{font-size:12px;display:inline-flex;align-items:center;gap:6px;border-radius:6px;background:#ffffff09;padding:5px 8px;color:var(--muted);white-space:nowrap}.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.priority{font-weight:700;font-size:13px;color:var(--tone);display:flex;align-items:center;gap:6px}.priority:before{content:"";width:7px;height:7px;background:currentColor;border-radius:2px;transform:rotate(45deg)}.timer{font-size:23px;font-weight:700;letter-spacing:-.75px;font-variant-numeric:tabular-nums;color:var(--tone);white-space:nowrap}.timer small{display:block;font-size:11px;color:var(--muted);letter-spacing:0;font-weight:500}.row .watch{font-size:13px;padding:8px 10px;background:#1b222b}.watch.on{color:var(--accent);border-color:#547960;background:#263a2d}.empty{padding:24px;text-align:center;color:var(--muted)}.foot{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-top:14px}.legend{display:flex;gap:14px;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tone);margin-right:6px}.ready{--tone:var(--green)}.critical{--tone:var(--red)}.veryhigh{--tone:var(--orange)}.high{--tone:var(--yellow)}.medium{--tone:var(--blue)}.low,.other{--tone:var(--gray)}dialog{max-width:510px;width:calc(100% - 28px);border:1px solid #405049;border-radius:18px;background:#1a2029;color:var(--text);padding:26px;box-shadow:0 30px 100px #0009}dialog[open]{animation:appear .2s ease}dialog::backdrop{background:#0009;backdrop-filter:blur(5px)}dialog h2{margin-bottom:9px}dialog label{display:block;font-size:13px;font-weight:650;margin:16px 0 5px}dialog input,dialog select{width:100%;background:#12171d}dialog .actions{justify-content:flex-end;margin-top:22px}.error{color:var(--red);font-size:13px;margin-top:10px;white-space:pre-wrap}.notice{background:#3b3022;border:1px solid #6b5435;color:#ffe1a0;border-radius:9px;padding:10px 14px;margin-bottom:13px;font-size:13px}.notice[hidden]{display:none}.toast{position:fixed;right:24px;bottom:24px;max-width:calc(100% - 48px);padding:13px 18px;border-radius:10px;border:1px solid #597b67;background:#263a30;box-shadow:0 10px 35px #0006;animation:appear .25s ease;z-index:5}.toast[hidden]{display:none}.subtle{font-size:12px;color:var(--muted)}@media(max-width:800px){.shell{padding:0 16px 30px}header{height:auto;padding:16px 0;align-items:flex-start}.header-buttons{justify-content:flex-end}.intro,.section-head{align-items:flex-start;flex-direction:column}.war{padding:18px;gap:8px}.faction strong{font-size:15px}.metrics{grid-template-columns:repeat(2,1fr)}.gridhead{display:none}.row{grid-template-columns:minmax(120px,1fr) auto auto;gap:8px;padding:13px}.row .status{grid-column:1;grid-row:2}.row .timer{grid-column:2;grid-row:1}.row .priority{grid-column:2;grid-row:2}.row .watch{grid-column:3;grid-row:1/span 2}.timer{font-size:20px}.foot{flex-direction:column}.search{width:100%}.war-timer{letter-spacing:-.7px}.connection{display:none}}@media(max-width:430px){.war{grid-template-columns:1fr 1fr}.war-center{grid-column:1/-1;grid-row:1}.faction{grid-row:2}.header-buttons button{padding:8px 9px;font-size:12px}.avatar{display:none}.metric{padding:13px}.metric strong{font-size:25px}.brand{font-size:17px}.mark{width:34px;height:34px}.brand small{font-size:10px}}@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style></head>
-<body><div class="shell"><header><div class="brand"><div class="mark" aria-hidden="true">◴</div><div>WARCLOCK<small>Torn ranked wars</small></div></div><div class="header-buttons"><span class="connection" id="connection"><i></i><span id="connectionText">Demo mode</span></span><button id="settingsBtn">Settings</button><button id="connectBtn" class="primary">Connect Torn API</button></div></header>
-<main><div class="intro"><div><h1>War tracker</h1><p>Monitor selected faction members and their hospital countdowns.</p></div><div class="actions"><button id="soundBtn" aria-pressed="false">Sound off</button><button id="refreshBtn">↻ Refresh</button></div></div>
-<div id="notice" class="notice" hidden role="status"></div>
-<section class="war" aria-label="War overview"><div class="faction"><span class="label">Your faction</span><strong id="yourFaction">Iron Vanguard</strong><span class="score" id="yourScore">—</span></div><div class="war-center"><span class="label" id="warLabel">War begins in</span><div class="war-timer" id="warTimer">00:00:00</div><span class="subtle" id="warDate">Demo countdown</span></div><div class="faction enemy"><span class="label">Opposing faction</span><strong id="enemyFaction">Shadow Syndicate</strong><span class="score" id="enemyScore">—</span></div></section>
-<div class="metrics"><div class="metric"><span class="label">Watched</span><strong id="watchedCount">0</strong></div><div class="metric ready"><span class="label">Ready now</span><strong id="readyCount">0</strong></div><div class="metric critical"><span class="label">Within 60 sec</span><strong id="criticalCount">0</strong></div><div class="metric next"><span class="label">Next hospital timer</span><strong id="nextTimer">—</strong></div></div>
-<section><div class="section-head"><div><h2>Target roster</h2><p class="subtle">Sorted by shortest hospital time</p></div><div class="controls"><div class="tabs" role="group" aria-label="Roster filter"><button data-filter="watch" class="selected">Watchlist</button><button data-filter="all">All members</button><button data-filter="hospital">Hospital</button></div><input id="search" class="search" aria-label="Search players" placeholder="Search name or ID"></div></div>
-<div class="panel"><div class="gridhead"><span>Player</span><span>Game status</span><span>Remaining</span><span>Priority</span><span>Watch</span></div><div id="roster"></div></div><div class="foot"><div class="legend"><span class="ready">Ready</span><span class="critical">≤15s</span><span class="veryhigh">≤60s</span><span class="high">≤5m</span><span class="medium">≤15m</span><span class="low">Later</span></div><span id="syncText">Sample data · local countdowns</span></div></section></main></div>
-<dialog id="connectDialog"><form id="connectForm"><h2>Connect Torn</h2><p>Use a read-only Public Access API key. Your key stays in memory and is sent only to api.torn.com. It is not saved to the repository or browser storage.</p><label for="apiKey">API key</label><input required id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Your Torn API key"><label for="enemyId">Opponent faction ID (optional)</label><input id="enemyId" type="number" min="1" step="1" placeholder="Auto-detect from current ranked war"><div class="error" id="connectError" role="alert"></div><div class="actions"><button type="button" data-close="connectDialog">Cancel</button><button type="submit" class="primary" id="connectSubmit">Connect</button></div></form></dialog>
-<dialog id="settingsDialog"><h2>Tracker settings</h2><p>API polling and alerts only run while the page is open.</p><label for="pollInterval">Refresh interval</label><select id="pollInterval"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select><label for="alertThreshold">Sound alert</label><select id="alertThreshold"><option value="60">60 seconds remaining</option><option value="30">30 seconds remaining</option><option value="15">15 seconds remaining</option><option value="5">5 seconds remaining</option></select><div class="actions"><button id="disconnectBtn">Return to demo</button><button data-close="settingsDialog" class="primary">Done</button></div></dialog>
-<div id="toast" class="toast" hidden role="status"></div>
-<script>
-"use strict";
-const $=id=>document.getElementById(id), now=()=>Math.floor(Date.now()/1000);
-const prefs=()=>{try{return JSON.parse(localStorage.getItem("warclock-prefs")||"{}")}catch{return {}}};
-const saved=prefs(), savedWatches=new Set(Array.isArray(saved.watches)?saved.watches.map(String):[]);
-let members=[], watches=new Set(), mode="demo", filter="watch", key="", factionId=null, opponentId=null, war=null, pollTimer=null, loading=false, lastSync=0, lastWarSync=0, connectionEpoch=0, currentInterval=[15,30,60].includes(saved.interval)?saved.interval:15, threshold=[60,30,15,5].includes(saved.threshold)?saved.threshold:15, sound=false, audio=null, alertHistory=new Map(), renderedKey="", toastTimer;
-$("pollInterval").value=currentInterval;$("alertThreshold").value=threshold;
-function save(){try{localStorage.setItem("warclock-prefs",JSON.stringify({watches:[...savedWatches],interval:currentInterval,threshold}))}catch{}}
-function fmt(n){n=Math.max(0,Math.ceil(n));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return (h?String(h).padStart(2,"0")+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
-function warFmt(n){return n>=86400?Math.floor(n/86400)+"d "+fmt(n%86400):String(Math.floor(n/3600)).padStart(2,"0")+":"+String(Math.floor(n%3600/60)).padStart(2,"0")+":"+String(Math.max(0,n%60)).padStart(2,"0")}
-function priority(m,t=now()){let s=String(m.state).toLowerCase();if(s==="okay")return {key:"ready",label:"Ready",rank:0,left:0};if(s!=="hospital")return {key:"other",label:"Unavailable",rank:Infinity,left:null};if(!m.until)return {key:"other",label:"Time unknown",rank:Infinity,left:null};let n=Math.max(0,m.until-t);if(!n)return {key:"critical",label:"Check status",rank:.1,left:0};return {key:n<=15?"critical":n<=60?"veryhigh":n<=300?"high":n<=900?"medium":"low",label:n<=15?"Critical":n<=60?"Very high":n<=300?"High":n<=900?"Medium":"Low",rank:n,left:n}}
-function escape(s){return String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]))}
-function notify(msg){$("toast").textContent=msg;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3500)}
-function notice(msg){$("notice").textContent=msg;$("notice").hidden=!msg}
-function demo(){connectionEpoch++;mode="demo";key="";factionId=null;opponentId=null;clearTimeout(pollTimer);alertHistory.clear();lastSync=0;lastWarSync=0;war={start:now()+2*3600+28*60+14,end:0,ours:"Iron Vanguard",enemy:"Shadow Syndicate"};const list=[["Nightfall",0,"Okay"],["Rook",8,"Hospital"],["Vesper",42,"Hospital"],["Ashen",145,"Hospital"],[" Northstar",450,"Hospital"],["Cipher",1450,"Hospital"],["Echo",0,"Traveling"],["Kestrel",700,"Hospital"],["Atlas",0,"Okay"],["Sable",3600,"Hospital"]];members=list.map((r,i)=>({id:String(900001+i),name:r[0].trim(),level:25+i*4,state:r[2],until:r[1]?now()+r[1]:0}));watches=new Set(members.slice(0,7).map(m=>m.id));$("connection").classList.remove("live");$("connectionText").textContent="Demo mode";$("connectBtn").textContent="Connect Torn API";notice("");render(true)}
-function getList(x){return Array.isArray(x)?x:Object.entries(x||{}).map(([id,v])=>({id,...v}))}
-async function request(path,k){const u=new URL("https://api.torn.com/v2/"+path);u.searchParams.set("comment","Warclock");const response=await fetch(u,{headers:{Authorization:"ApiKey "+k,Accept:"application/json"},signal:AbortSignal.timeout(12000),cache:"no-store",referrerPolicy:"no-referrer"});const data=await response.json();if(!response.ok||data.error)throw Error(data.error?.error||"Torn API returned HTTP "+response.status);return data}
-function normalizeMembers(data){return getList(data.members).filter(x=>x.id&&x.name).map(x=>({id:String(x.id),name:String(x.name),level:x.level,state:x.status?.state||"Unknown",until:Number(x.status?.until)||0}))}
-function warsFrom(data,own){return getList(data.rankedwars||data.ranked_wars||data.ranked).map(w=>{const info=w.war||w;let factions=getList(w.factions||info.factions);const ours=factions.find(f=>String(f.id)===String(own)),enemy=factions.find(f=>String(f.id)!==String(own));return {start:Number(info.start)||0,end:Number(info.end)||0,ours:ours?.name,enemy:enemy?.name,opponent:enemy?.id,ourScore:ours?.score,enemyScore:enemy?.score}}).filter(w=>w.opponent&&w.start&&!w.end).sort((a,b)=>b.start-a.start)}
-async function connect(k,manual){const user=await request("user/faction",k),f=user.faction||user;const own=f.id||f.faction_id;if(!own)throw Error("No faction found for this key.");let found=null;try{const data=await request("faction/"+own+"/rankedwars",k);found=warsFrom(data,own)[0]}catch(e){if(!manual)throw e}let enemy=manual||found?.opponent;if(!enemy)throw Error("No current ranked war was detected. Enter an opponent faction ID to monitor its roster.");if(String(enemy)===String(own))throw Error("Opponent faction must differ from your own.");const roster=await request("faction/"+enemy+"/members",k);const parsed=normalizeMembers(roster);if(!parsed.length)throw Error("No members were returned for that faction.");let same=!manual||String(manual)===String(found?.opponent);let nextWar=(same&&found)||{start:0,end:0,ours:f.name||"Your faction",enemy:roster.name||"Faction #"+enemy};nextWar.ours=nextWar.ours||f.name||"Your faction";nextWar.enemy=nextWar.enemy||"Faction #"+enemy;connectionEpoch++;key=k;factionId=own;opponentId=enemy;war=nextWar;members=parsed;mode="live";lastSync=now();lastWarSync=now();watches=new Set(parsed.filter(m=>savedWatches.has(m.id)).map(m=>m.id));filter=watches.size?"watch":"all";alertHistory.clear();$("connection").classList.add("live");$("connectionText").textContent="Connected";$("connectBtn").textContent="Change connection";notice("");render(true);schedule()}
-function schedule(delay=currentInterval){clearTimeout(pollTimer);if(mode==="live")pollTimer=setTimeout(refresh,delay*1000)}
-async function refresh(){if(mode==="demo"){notify("Demo timers are running locally");return}if(loading)return;loading=true;const epoch=connectionEpoch;$("refreshBtn").disabled=true;try{const roster=await request("faction/"+opponentId+"/members",key);const parsed=normalizeMembers(roster);if(epoch!==connectionEpoch)return;if(!parsed.length)throw Error("Empty roster received");members=parsed;lastSync=now();notice("");render(true);if(now()-lastWarSync>=60){lastWarSync=now();try{const data=await request("faction/"+factionId+"/rankedwars",key);if(epoch!==connectionEpoch)return;const latest=warsFrom(data,factionId).find(w=>String(w.opponent)===String(opponentId));if(latest){war={...war,...latest};render(true)}}catch(e){if(epoch===connectionEpoch)notice("Roster synced, but war score update failed. "+e.message)}}}catch(e){if(epoch===connectionEpoch)notice("Sync failed. Timers are estimates until the next successful API update. "+e.message)}finally{loading=false;$("refreshBtn").disabled=false;if(epoch===connectionEpoch)schedule($("notice").hidden?currentInterval:Math.max(30,currentInterval))}}
-function setText(id,value){let el=$(id);if(el.textContent!==String(value))el.textContent=value}
-function rowHTML(m,p){let init=m.name.slice(0,2).toUpperCase();return '<div class="row '+p.key+'" data-id="'+escape(m.id)+'" data-priority="'+p.key+'"><div class="person"><div class="avatar" aria-hidden="true">'+escape(init)+'</div><div><strong>'+escape(m.name)+'</strong><small>#'+escape(m.id)+' · Lv '+escape(m.level??"—")+'</small></div></div><div class="status"><span class="pill">'+escape(m.state)+'</span></div><div class="timer">'+(p.left===null||p.key==="ready"?"—":fmt(p.left))+'<small>'+(p.key==="ready"?"Available":p.left===0?"Awaiting sync":p.left===null?"No timer":"remaining")+'</small></div><div class="priority">'+p.label+'</div><button class="watch '+(watches.has(m.id)?"on":"")+'" data-watch="'+escape(m.id)+'" aria-pressed="'+watches.has(m.id)+'">'+(watches.has(m.id)?"✓ Watching":"+ Watch")+'</button></div>'}
-function render(force=false){const t=now();if(mode==="demo"){for(const m of members)if(m.state==="Hospital"&&m.until<=t){m.state="Okay";m.until=0}}
-const list=members.map(m=>({m,p:priority(m,t)})).sort((a,b)=>a.p.rank-b.p.rank||a.m.name.localeCompare(b.m.name));const tracked=list.filter(x=>watches.has(x.m.id));const near=tracked.filter(x=>x.p.left!==null&&x.p.key!=="ready"&&x.p.left<=60);const next=tracked.find(x=>x.p.left!==null&&x.p.key!=="ready");setText("watchedCount",tracked.length);setText("readyCount",tracked.filter(x=>x.p.key==="ready").length);setText("criticalCount",near.length);setText("nextTimer",next?fmt(next.p.left):"—");setText("yourFaction",war?.ours||"Your faction");setText("enemyFaction",war?.enemy||"Unknown");setText("yourScore",war?.ourScore!=null?"Score: "+war.ourScore:"—");setText("enemyScore",war?.enemyScore!=null?"Score: "+war.enemyScore:"—");let start=war?.start||0;setText("warLabel",!start?"War start":start>t?"War begins in":"Since war began");setText("warTimer",start?warFmt(Math.abs(start-t)):"Not known");setText("warDate",start?new Date(start*1000).toLocaleString():"No scheduled war detected");setText("syncText",mode==="demo"?"Sample data · local countdowns":"Last roster sync "+Math.max(0,t-lastSync)+"s ago · "+currentInterval+"s refresh");document.querySelectorAll("[data-filter]").forEach(b=>{b.classList.toggle("selected",b.dataset.filter===filter);b.setAttribute("aria-pressed",String(b.dataset.filter===filter))});
-let q=$("search").value.trim().toLowerCase();const shown=list.filter(({m,p})=>(filter==="all"||filter==="watch"&&watches.has(m.id)||filter==="hospital"&&m.state.toLowerCase()==="hospital")&&(!q||m.name.toLowerCase().includes(q)||m.id.includes(q)));let signature=shown.map(({m,p})=>[m.id,m.name,m.state,m.level,m.until,p.key,p.label,watches.has(m.id)].join("|")).join(";")+"#"+filter;
-if(force||signature!==renderedKey){const box=$("roster"),focus=document.activeElement?.dataset?.watch,old=new Map([...box.querySelectorAll(".row")].map(el=>[el.dataset.id,el.getBoundingClientRect().top]));const sections=[["Ready now","green",shown.filter(x=>x.p.key==="ready")],["Hospital countdown","red",shown.filter(x=>x.p.left!==null&&x.p.key!=="ready")],["Other statuses","",shown.filter(x=>x.p.left===null)]];box.innerHTML=sections.filter(s=>s[2].length).map(s=>'<div class="group '+s[1]+'"><span>'+s[0]+'</span><span>'+s[2].length+'</span></div>'+s[2].map(({m,p})=>rowHTML(m,p)).join("")).join("")||'<div class="empty">'+(filter==="watch"?"No watched players. Select All members to add players.":"No players match this filter.")+'</div>';renderedKey=signature;if(!matchMedia("(prefers-reduced-motion: reduce)").matches)for(const el of box.querySelectorAll(".row")){const before=old.get(el.dataset.id);if(before!=null){const delta=before-el.getBoundingClientRect().top;if(delta&&el.animate)el.animate([{transform:"translateY("+delta+"px)"},{transform:"translateY(0)"}],{duration:300,easing:"cubic-bezier(.2,.85,.25,1)"})}}if(focus){const btn=[...box.querySelectorAll("[data-watch]")].find(x=>x.dataset.watch===focus);btn?.focus({preventScroll:true})}}
-else for(const {m,p} of shown){if(p.left!==null&&p.key!=="ready"){const row=[...$("roster").querySelectorAll(".row")].find(el=>el.dataset.id===m.id);if(row){let timer=row.querySelector(".timer");if(timer.firstChild.nodeValue!==fmt(p.left))timer.firstChild.nodeValue=fmt(p.left)}}}
-for(const {m,p} of tracked){if(p.left!=null&&p.left>0&&p.left<=threshold&&p.key!=="ready"&&alertHistory.get(m.id)!==m.until){alertHistory.set(m.id,m.until);if(sound){beep();notify(m.name+" · "+fmt(p.left)+" remaining")}}}}
-function beep(){if(!audio)return;try{const osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=740;gain.gain.setValueAtTime(.06,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.23);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.24)}catch{}}
-$("connectBtn").onclick=()=>$("connectDialog").showModal();$("settingsBtn").onclick=()=>$("settingsDialog").showModal();document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());$("refreshBtn").onclick=refresh;$("search").oninput=()=>render(true);document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render(true)});$("roster").onclick=e=>{const b=e.target.closest("[data-watch]");if(!b)return;const id=b.dataset.watch;if(watches.has(id)){watches.delete(id);if(mode==="live")savedWatches.delete(id)}else{watches.add(id);if(mode==="live")savedWatches.add(id)}save();render(true)};$("soundBtn").onclick=async()=>{sound=!sound;if(sound){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();await audio.resume();beep()}catch{sound=false;notify("Audio is unavailable in this browser")}}$("soundBtn").textContent=sound?"Sound on":"Sound off";$("soundBtn").setAttribute("aria-pressed",String(sound))};$("pollInterval").onchange=e=>{currentInterval=Number(e.target.value);save();schedule()};$("alertThreshold").onchange=e=>{threshold=Number(e.target.value);save();alertHistory.clear()};$("disconnectBtn").onclick=()=>{demo();filter="watch";render(true);$("settingsDialog").close()};$("connectForm").onsubmit=async e=>{e.preventDefault();$("connectError").textContent="";$("connectSubmit").disabled=true;try{await connect($("apiKey").value.trim(),$("enemyId").value.trim());$("apiKey").value="";$("connectDialog").close();notify("Torn roster connected")}catch(e){$("connectError").textContent=e.message||"Connection failed"}finally{$("connectSubmit").disabled=false}};demo();setInterval(()=>render(),1000);
-</script></body></html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101319">
+<title>Warclock — Torn War Tracker</title>
+<link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+<div class="shell">
+<header>
+<div class="brand">
+<div class="mark" aria-hidden="true">◴</div>
+<div>WARCLOCK<small>Torn ranked wars</small>
+</div>
+</div>
+<div class="header-buttons">
+<span class="connection" id="connection">
+<i>
+</i>
+<span id="connectionText">Demo mode</span>
+</span>
+<button id="settingsBtn">Settings</button>
+<button id="connectBtn" class="primary">Connect Torn API</button>
+</div>
+</header>
+<main>
+<div class="intro">
+<div>
+<h1>War tracker</h1>
+<p>Monitor selected faction members and their hospital countdowns.</p>
+</div>
+<div class="actions">
+<button id="soundBtn" aria-pressed="false">Sound off</button>
+<button id="refreshBtn">↻ Refresh</button>
+</div>
+</div>
+<div id="notice" class="notice" hidden role="status">
+</div>
+<section class="war" aria-label="War overview">
+<div class="faction">
+<span class="label">Your faction</span>
+<strong id="yourFaction">Iron Vanguard</strong>
+<span class="score" id="yourScore">—</span>
+</div>
+<div class="war-center">
+<span class="label" id="warLabel">War begins in</span>
+<div class="war-timer" id="warTimer">00:00:00</div>
+<span class="subtle" id="warDate">Demo countdown</span>
+</div>
+<div class="faction enemy">
+<span class="label">Opposing faction</span>
+<strong id="enemyFaction">Shadow Syndicate</strong>
+<span class="score" id="enemyScore">—</span>
+</div>
+</section>
+<div class="metrics">
+<div class="metric">
+<span class="label">Watched</span>
+<strong id="watchedCount">0</strong>
+</div>
+<div class="metric ready">
+<span class="label">Ready now</span>
+<strong id="readyCount">0</strong>
+</div>
+<div class="metric critical">
+<span class="label">Within 60 sec</span>
+<strong id="criticalCount">0</strong>
+</div>
+<div class="metric next">
+<span class="label">Next hospital timer</span>
+<strong id="nextTimer">—</strong>
+</div>
+</div>
+<section>
+<div class="section-head">
+<div>
+<h2>Target roster</h2>
+<p class="subtle">Sorted by shortest hospital time</p>
+</div>
+<div class="controls">
+<div class="tabs" role="group" aria-label="Roster filter">
+<button data-filter="watch" class="selected">Watchlist</button>
+<button data-filter="all">All members</button>
+<button data-filter="hospital">Hospital</button>
+</div>
+<input id="search" class="search" aria-label="Search players" placeholder="Search name or ID">
+</div>
+</div>
+<div class="panel">
+<div class="gridhead">
+<span>Player</span>
+<span>Game status</span>
+<span>Remaining</span>
+<span>Priority</span>
+<span>Watch</span>
+</div>
+<div id="roster">
+</div>
+</div>
+<div class="foot">
+<div class="legend">
+<span class="ready">Ready</span>
+<span class="critical">≤15s</span>
+<span class="veryhigh">≤60s</span>
+<span class="high">≤5m</span>
+<span class="medium">≤15m</span>
+<span class="low">Later</span>
+</div>
+<span id="syncText">Sample data · local countdowns</span>
+</div>
+</section>
+</main>
+</div>
+<dialog id="connectDialog">
+<form id="connectForm">
+<h2>Connect Torn</h2>
+<p>Use a read-only Public Access API key. Your key stays in memory and is sent only to api.torn.com. It is not saved to the repository or browser storage.</p>
+<label for="apiKey">API key</label>
+<input required id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Your Torn API key">
+<label for="enemyId">Opponent faction ID (optional)</label>
+<input id="enemyId" type="number" min="1" step="1" placeholder="Auto-detect from current ranked war">
+<div class="error" id="connectError" role="alert">
+</div>
+<div class="actions">
+<button type="button" data-close="connectDialog">Cancel</button>
+<button type="submit" class="primary" id="connectSubmit">Connect</button>
+</div>
+</form>
+</dialog>
+<dialog id="settingsDialog">
+<h2>Tracker settings</h2>
+<p>API polling and alerts only run while the page is open.</p>
+<label for="pollInterval">Refresh interval</label>
+<select id="pollInterval">
+<option value="15">15 seconds</option>
+<option value="30">30 seconds</option>
+<option value="60">60 seconds</option>
+</select>
+<label for="alertThreshold">Sound alert</label>
+<select id="alertThreshold">
+<option value="60">60 seconds remaining</option>
+<option value="30">30 seconds remaining</option>
+<option value="15">15 seconds remaining</option>
+<option value="5">5 seconds remaining</option>
+</select>
+<div class="actions">
+<button id="disconnectBtn">Return to demo</button>
+<button data-close="settingsDialog" class="primary">Done</button>
+</div>
+</dialog>
+<div id="toast" class="toast" hidden role="status">
+</div>
+<script type="module" src="./src/app.mjs">
+</script>
+</body>
+</html>

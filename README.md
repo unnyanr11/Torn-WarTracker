@@ -37,11 +37,25 @@ Rows automatically sort by the shortest hospital time. Ready and other-status pl
 - War score refresh: approximately once per minute during roster updates.
 - Toggle sound and set a countdown threshold in Settings.
 - Motion respects the browser's reduced-motion preference.
-- Failed API requests show a warning and retry with a slower interval; the previous data is retained.
+- Failed API requests show a warning and retry with bounded exponential backoff; the previous data is retained.
+
+## Project structure
+
+- `index.html` — accessible dashboard markup
+- `assets/styles.css` — responsive design and animation
+- `src/model.mjs` — pure countdown, priority, sorting and demo logic
+- `src/api.mjs` — Torn API client and response normalization
+- `src/view.mjs` — keyed DOM updates and row animations
+- `src/preferences.mjs` — local preferences only (never API keys)
+- `src/alerts.mjs` — sound alerts
+- `src/app.mjs` — session, polling and event orchestration
+- `tests/countdowns.cjs` — dependency-free regression tests
+
+Serve over HTTP (rather than opening the HTML as a file) so browser ES modules load correctly.
 
 ## Test
 
-Run `node tests/countdowns.cjs` to verify threshold boundaries, timer formatting and sample API response normalization.
+Run `node tests/countdowns.cjs` to verify threshold boundaries, timer formatting and sample API response normalization, sorting and a mocked API connection.
 
 No real API key was used during development. The sample data and pure countdown logic are tested, but a real connection depends on Torn API access, responses, CORS support, and the browser. Background tabs may throttle timers and alerts. No claim of sub-second accuracy is made. The application is read-only and does not initiate any in-game actions.
 
