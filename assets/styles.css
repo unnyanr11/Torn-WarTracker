@@ -885,3 +885,15 @@ body[data-density=compact] .timer small {display:none;}
 @media (prefers-reduced-motion:reduce) {
   .row[data-priority=critical]::after {animation:none;opacity:.25;}
 }
+
+/* Connection and privacy states */
+.welcome {display:grid;justify-items:center;text-align:center;gap:16px;min-height:360px;align-content:center;padding:40px 24px;border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 0,#28433655,transparent 65%),var(--panel);box-shadow:0 12px 44px #0002;}
+.welcome-mark {display:grid;place-items:center;width:68px;height:68px;border:1px solid #50775d;border-radius:20px;background:#263c30;color:var(--accent);font-size:40px;}
+.welcome h2 {font-size:clamp(23px,4vw,32px);}
+.welcome p {max-width:500px;}
+.welcome .primary {padding:12px 24px;}
+.privacy-note {font-size:13px;line-height:1.6;}
+.legal {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);}
+.sync-dot[data-phase=disconnected] {background:var(--gray);}
+.sync-dot[data-phase=waiting] {background:var(--yellow);}
+@media(max-width:600px){.welcome{min-height:330px;padding:30px 18px}.legal{font-size:12px;}}

@@ -82,22 +82,3 @@ export function rosterModel(members, watches, filter, query, time = now()) {
   }
   return { rows, groups, watched, ready, critical, next, nextName, total: members.length };
 }
-
-export function demoData(time = now()) {
-  const sample = [
-    ["Nightfall", 0, "Okay"], ["Rook", 8, "Hospital"],
-    ["Vesper", 42, "Hospital"], ["Ashen", 145, "Hospital"],
-    ["Northstar", 450, "Hospital"], ["Cipher", 1450, "Hospital"],
-    ["Echo", 0, "Traveling"], ["Kestrel", 700, "Hospital"],
-    ["Atlas", 0, "Okay"], ["Sable", 3600, "Hospital"],
-  ];
-  const members = sample.map(([name, seconds, state], i) => ({
-    id: String(900001 + i), name, level: 25 + i * 4, state,
-    until: seconds ? time + seconds : 0,
-  }));
-  return {
-    members,
-    watches: new Set(members.slice(0, 7).map(m => m.id)),
-    war: { start: time + 8894, end: 0, ours: "Iron Vanguard", enemy: "Shadow Syndicate" },
-  };
-}

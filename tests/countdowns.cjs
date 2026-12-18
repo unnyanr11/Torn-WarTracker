@@ -43,17 +43,19 @@ async function main() {
   assert.equal(normalizeWars(fixture,1).length,1);
   assert.equal(normalizeWars(fixture,1)[0].opponent,2);
 
-  // Mock the network; never require a real key in tests.
+  // Test-only fixtures; these are never included in the application runtime.
   const originalFetch = global.fetch;
-  let calls = 0;
+  let calls = 0, activeWar = true, fail = false;
   global.fetch = async (url, options) => {
     calls++;
     assert.equal(url.origin, "https://api.torn.com");
     assert.equal(options.headers.Authorization, "ApiKey test-only");
     assert.equal(options.redirect, "error");
     assert.equal(options.credentials, "omit");
-    const value = url.pathname.endsWith("user/faction") ? {faction:{id:1,name:"Own"}} :
-      url.pathname.endsWith("rankedwars") ? fixture :
+    if (fail) return new Response(JSON.stringify({error:{code:2,error:"sensitive response text"}}), {status:403});
+    const value = url.pathname.endsWith("user/basic") ? {profile:{id:101,name:"Test player"}} :
+      url.pathname.endsWith("user/faction") ? {faction:{id:1,name:"Own"}} :
+      url.pathname.endsWith("faction/wars") ? {wars:{ranked:activeWar ? {war_id:5,start:2000,end:null,factions:fixture.rankedwars[0].factions} : null}} :
       {members:[{id:42,name:"Example",status:{state:"Hospital",until:1050}}]};
     return new Response(JSON.stringify(value), {status:200});
   };
@@ -61,8 +63,28 @@ async function main() {
     const result = await new TornApi("test-only").connect("");
     assert.equal(result.enemy,2);
     assert.equal(result.members.length,1);
-    assert.equal(calls,3);
+    assert.equal(result.playerId,101);
+    assert.equal(calls,4);
+    activeWar = false;
+    const waiting = await new TornApi("test-only").connect("");
+    assert.equal(waiting.enemy,null);
+    assert.deepEqual(waiting.members,[]);
+    assert.equal(calls,7);
+    const manual = await new TornApi("test-only").connect("2");
+    assert.equal(manual.enemy,"2");
+    assert.equal(manual.members.length,1);
+    fail = true;
+    await assert.rejects(new TornApi("test-only").connect(""), error => error.code === 2 && !error.message.includes("sensitive"));
   } finally { global.fetch = originalFetch; }
-  console.log("All countdown, sorting, normalization and mock API checks passed.");
+  const { watchScope, readWatches, savePreferences, clearPreferences } = await import("../src/preferences.mjs");
+  const store = new Map();
+  global.localStorage = {getItem:key=>store.get(key),setItem:(key,value)=>store.set(key,value),removeItem:key=>store.delete(key)};
+  const scope = watchScope(101,2);
+  savePreferences({interval:15,threshold:15,compact:false,scope,watches:new Set(["42"])});
+  assert.deepEqual([...readWatches(scope)],["42"]);
+  assert.equal(readWatches(watchScope(102,2)).size,0);
+  clearPreferences();
+  assert.equal(readWatches(scope).size,0);
+  console.log("All countdown, sorting, API state and watchlist isolation checks passed.");
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

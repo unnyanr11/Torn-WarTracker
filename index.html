@@ -22,7 +22,7 @@
 <span class="connection" id="connection">
 <i>
 </i>
-<span id="connectionText">Demo mode</span>
+<span id="connectionText">Not connected</span>
 </span>
 <button id="settingsBtn">Settings</button>
 <button id="connectBtn" class="primary">Connect Torn API</button>
@@ -35,30 +35,38 @@
 <p>Ranked war overview and your personal target watchlist.</p>
 </div>
 <div class="actions">
-<button id="soundBtn" aria-pressed="false">Sound off</button>
-<button id="refreshBtn">↻ Refresh</button>
+<button id="soundBtn" aria-pressed="false" disabled>Sound off</button>
+<button id="refreshBtn" disabled>↻ Refresh</button>
 </div>
 </div>
 <div id="notice" class="notice" hidden role="status"></div>
 <div class="sync-bar" aria-label="Data connection status">
-  <div class="sync-summary"><span class="sync-dot" id="syncDot" data-phase="demo" aria-hidden="true"></span><strong id="syncTitle">Demo data</strong><span id="syncText">Sample roster · local countdowns</span></div>
-  <div class="sync-next"><span id="nextSync">Connect to load your war</span></div>
+  <div class="sync-summary"><span class="sync-dot" id="syncDot" data-phase="disconnected" aria-hidden="true"></span><strong id="syncTitle">Not connected</strong><span id="syncText">Connect your own Torn API key</span></div>
+  <div class="sync-next"><span id="nextSync">No API requests running</span></div>
 </div>
+<section id="welcome" class="welcome" aria-labelledby="welcomeHeading">
+  <div class="welcome-mark" aria-hidden="true">◴</div>
+  <h2 id="welcomeHeading">Connect your Torn account</h2>
+  <p>Load your ranked war, choose the members you want to watch, and see their live hospital countdowns.</p>
+  <button id="welcomeConnect" class="primary">Connect Torn API</button>
+  <p class="privacy-note">Read-only Public Access key · Direct browser connection · No server, tracking, or shared account</p>
+</section>
+<div id="workspace" hidden>
 <section class="war" aria-label="War overview">
 <div class="faction">
 <span class="label">Your faction</span>
-<strong id="yourFaction">Iron Vanguard</strong>
+<strong id="yourFaction">—</strong>
 <span class="score" id="yourScore">—</span>
 <progress class="score-meter own-meter" id="ownMeter" max="100" value="0" aria-label="Your faction share of recorded score" hidden></progress>
 </div>
 <div class="war-center">
 <span class="label" id="warLabel">War begins in</span>
-<div class="war-timer" id="warTimer">00:00:00</div>
-<span class="subtle" id="warDate">Demo countdown</span>
+<div class="war-timer" id="warTimer">—</div>
+<span class="subtle" id="warDate">No war loaded</span>
 </div>
 <div class="faction enemy">
 <span class="label">Opposing faction</span>
-<strong id="enemyFaction">Shadow Syndicate</strong>
+<strong id="enemyFaction">—</strong>
 <span class="score" id="enemyScore">—</span>
 <progress class="score-meter enemy-meter" id="enemyMeter" max="100" value="0" aria-label="Opponent share of recorded score" hidden></progress>
 </div>
@@ -125,14 +133,16 @@
 <span>Hospital timers are estimates until the next API update.</span>
 </div>
 </section>
+</div>
 </main>
+<footer class="legal"><span>Warclock · Unofficial, independent Torn tool</span><span>API data is requested directly from Torn. Watchlists and preferences stay in this browser.</span></footer>
 </div>
 <dialog id="connectDialog">
 <form id="connectForm">
 <h2>Connect Torn</h2>
 <p>Use a read-only Public Access API key. Your key stays in memory and is sent only to api.torn.com. It is not saved to the repository or browser storage.</p>
 <label for="apiKey">API key</label>
-<input required id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Your Torn API key">
+<input required id="apiKey" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="128" placeholder="Your Torn API key">
 <label for="enemyId">Opponent faction ID (optional)</label>
 <input id="enemyId" type="number" min="1" step="1" placeholder="Auto-detect from current ranked war">
 <div class="error" id="connectError" role="alert">
@@ -160,7 +170,8 @@
 <option value="5">5 seconds remaining</option>
 </select>
 <div class="actions">
-<button id="disconnectBtn">Return to demo</button>
+<button id="clearPrefsBtn">Clear saved data</button>
+<button id="disconnectBtn" disabled>Disconnect</button>
 <button data-close="settingsDialog" class="primary">Done</button>
 </div>
 </dialog>

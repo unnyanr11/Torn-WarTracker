@@ -8,13 +8,13 @@ A responsive, read-only personal dashboard for monitoring the hospital timers an
 2. Run `python -m http.server 8000` in the repository directory.
 3. Open `http://localhost:8000`.
 
-Alternatively, deploy the repository as a static website with GitHub Pages or Vercel (no framework or build command).
+Alternatively, publish the repository as a static HTTPS website with GitHub Pages or Vercel (no framework, build command, backend secrets or environment variables). The repository is the static root; deployment is not required for local development. The site is unofficial and independent of Torn.
 
 ## Connect
 
-The dashboard first opens with explicitly labelled fictional demo data. Select **Connect Torn API**, enter a Public Access API key and optionally provide the opponent's faction ID. Warclock attempts to detect the current ranked war and loads its opponent's member roster. Switch to All members to select players for your watchlist.
+The dashboard opens disconnected, with no roster, scores, or timers until a real Torn API key is connected. Select **Connect Torn API**, enter a Public Access API key and optionally provide the opponent's faction ID. Warclock verifies the player and faction, requests the current ranked war and loads the opponent's member roster. If no war is scheduled, it stays connected and checks for a current war once per minute. Switch to All members to select players for your watchlist.
 
-The page uses a Content Security Policy to limit scripts, styles and outbound requests. Torn API v2 requests go only to `api.torn.com` using the Authorization header. The API key is held in memory while the page is open, never committed or stored in localStorage. Watched player IDs and settings are stored in your browser. Disconnecting returns to the demo. Reloading requires reconnecting.
+The page uses a Content Security Policy to limit scripts, styles and outbound requests. Torn API v2 requests go only to `api.torn.com` using the Authorization header. The API key is held in memory while the page is open, never committed or stored in localStorage. Only watchlists and display settings are persisted locally, with watchlists separated by verified player ID and opponent faction ID. Disconnecting clears the live roster and API key from memory. Reloading requires reconnecting. Clear saved data in Settings removes saved preferences and watchlists. No analytics, external scripts, database or shared accounts are used.
 
 ## Priority rules
 
@@ -34,7 +34,7 @@ Rows automatically sort by the shortest hospital time. Sorting is cached for eac
 ## Refresh and alerts
 
 - Roster refresh: selectable 15, 30 or 60 seconds while the tab is open.
-- War score refresh: approximately once per minute during roster updates.
+- War score refresh: approximately once per minute during roster updates using the current faction wars endpoint.
 - The live status strip shows the last update, next scheduled refresh, offline state and retry delays.
 - Offline polling pauses until the browser reconnects; hidden tabs skip visual updates.
 - Toggle sound and set a countdown threshold in Settings.
@@ -45,7 +45,7 @@ Rows automatically sort by the shortest hospital time. Sorting is cached for eac
 
 - `index.html` — accessible dashboard markup
 - `assets/styles.css` — responsive design and animation
-- `src/model.mjs` — pure countdown, priority, sorting and demo logic
+- `src/model.mjs` — pure countdown, priority, sorting logic
 - `src/api.mjs` — Torn API client and response normalization
 - `src/view.mjs` — keyed DOM updates and row animations
 - `src/preferences.mjs` — local preferences only (never API keys)
@@ -57,8 +57,8 @@ Serve over HTTP (rather than opening the HTML as a file) so browser ES modules l
 
 ## Test
 
-Run `node tests/countdowns.cjs` to verify threshold boundaries, timer formatting and sample API response normalization, sorting and a mocked API connection.
+Run `node tests/countdowns.cjs` to verify threshold boundaries, timer formatting and API response normalization, sorting, connection errors, no-war handling, manual opponent handling and watchlist isolation. Tests use synthetic fixtures only; none are loaded by the website.
 
-No real API key was used during development. The sample data and pure countdown logic are tested, but a real connection depends on Torn API access, responses, CORS support, and the browser. Background tabs may throttle timers and alerts. No claim of sub-second accuracy is made. The application is read-only and does not initiate any in-game actions.
+No real API key was used during development. Automated tests cover the data-processing and connection paths, but a real connection depends on Torn API access, responses, CORS support, and the browser. Background tabs may throttle timers and alerts. No claim of sub-second accuracy is made. The application is read-only and does not initiate any in-game actions.
 
 Official API documentation: https://www.torn.com/api.html

@@ -111,9 +111,20 @@ export class Dashboard {
     this.#toastTimer = setTimeout(() => { byId("toast").hidden = true; }, 3500);
   }
 
+  clearToast() {
+    clearTimeout(this.#toastTimer);
+    byId("toast").hidden = true;
+    this.set("toast", "");
+  }
+
   connection(live) {
     byId("connection").classList.toggle("live", live);
-    this.set("connectionText", live ? "Connected" : "Demo mode");
+    this.set("connectionText", live ? "Connected" : "Not connected");
+    byId("workspace").hidden = !live;
+    byId("welcome").hidden = live;
+    byId("refreshBtn").disabled = !live;
+    byId("soundBtn").disabled = !live;
+    byId("disconnectBtn").disabled = !live;
     this.set("connectBtn", live ? "Change connection" : "Connect Torn API");
   }
 
@@ -147,14 +158,14 @@ export class Dashboard {
     const ended = war?.end && war.end <= time;
     this.set("warLabel", ended ? "War ended" : !start ? "War start" : start > time ? "War begins in" : "Since war began");
     this.set("warTimer", ended ? "Finished" : start ? formatWarTimer(Math.abs(start - time)) : "Not known");
-    const title = { demo: "Demo data", synced: "Roster synced", refreshing: "Refreshing roster", retry: "Sync delayed", offline: "Offline" };
-    const label = title[phase] || title.demo;
+    const title = { disconnected: "Not connected", waiting: "Waiting for a ranked war", synced: "Roster synced", refreshing: "Refreshing roster", retry: "Sync delayed", offline: "Offline", paused: "Connection needs attention" };
+    const label = title[phase] || title.disconnected;
     const dot = byId("syncDot");
     if (dot.dataset.phase !== phase) dot.dataset.phase = phase;
     this.set("syncTitle", label);
-    this.set("syncText", mode === "demo" ? "Sample roster · local countdowns" : "Last update " + Math.max(0, time - lastSync) + "s ago");
-    this.set("nextSync", mode === "demo" ? "Connect to load your war" :
-      phase === "offline" ? "Waiting for connection" : phase === "refreshing" ? "Fetching from Torn" :
+    this.set("syncText", mode === "disconnected" ? "Connect your own Torn API key" : "Last update " + Math.max(0, time - lastSync) + "s ago");
+    this.set("nextSync", mode === "disconnected" ? "No API requests running" :
+      phase === "offline" ? "Waiting for connection" : phase === "paused" ? "Reconnect with a valid API key" : phase === "refreshing" ? "Fetching from Torn" :
       nextPollAt ? "Next refresh in " + formatTimer(Math.max(0, nextPollAt - time)) : interval + "s refresh");
 
     for (const button of this.#filters) {
@@ -162,10 +173,10 @@ export class Dashboard {
       button.classList.toggle("selected", selected);
       attribute(button, "aria-pressed", selected);
     }
-    this.#renderRoster(groups, filter);
+    this.#renderRoster(groups, filter, Boolean(war?.enemy), total);
   }
 
-  #renderRoster(groups, filter) {
+  #renderRoster(groups, filter, hasOpponent, total) {
     const ids = new Set();
     const layout = GROUPS.map(([key]) => groups[key].map(row => row.member.id).join(",")).join("|");
     const changed = layout !== this.#layout;
@@ -201,7 +212,7 @@ export class Dashboard {
       }
     }
     this.#empty.hidden = ids.size > 0;
-    text(this.#empty, filter === "watch" ? "No watched players. Select All members to add players." : "No players match this filter.");
+    text(this.#empty, !hasOpponent ? "No ranked war is currently scheduled. Warclock will check for a war automatically. You can also change the connection to enter an opponent faction ID." : total === 0 ? "The faction has no members returned by Torn." : filter === "watch" ? "No watched players. Select All members to add players." : "No players match this filter.");
     this.#layout = layout;
 
     if (animate) {
