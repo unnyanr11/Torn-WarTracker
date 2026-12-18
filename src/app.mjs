@@ -11,6 +11,8 @@ const state = {
   filter: "watch",
   query: "",
   lastSync: 0,
+  nextPollAt: 0,
+  phase: "demo",
 };
 
 const view = new Dashboard();
@@ -18,20 +20,20 @@ const alerts = new Alerts();
 let session = null;
 let connectController = null;
 let pollTimer;
+let tickTimer;
 const WAR_REFRESH_SECONDS = 60;
 
 function render() {
+  if (document.hidden && !alerts.enabled) return;
   const time = now();
   if (state.mode === "demo") {
-    for (const member of state.members) {
-      if (member.state === "Hospital" && member.until <= time) {
-        member.state = "Okay";
-        member.until = 0;
-      }
+    if (state.members.some(m => m.state === "Hospital" && m.until <= time)) {
+      state.members = state.members.map(m => m.state === "Hospital" && m.until <= time ?
+        { ...m, state: "Okay", until: 0 } : m);
     }
   }
   const model = rosterModel(state.members, state.watches, state.filter, state.query, time);
-  view.render(state, model, time);
+  if (!document.hidden) view.render(state, model, time);
   alerts.check(model.rows, state.threshold, message => view.toast(message));
 }
 
@@ -39,12 +41,22 @@ function stopPolling() {
   clearTimeout(pollTimer);
   session?.controller.abort();
   session = null;
+  state.nextPollAt = 0;
   $("refreshBtn").disabled = false;
 }
 
 function schedule(delay = state.interval) {
   clearTimeout(pollTimer);
-  if (session) pollTimer = setTimeout(refresh, delay * 1000);
+  state.nextPollAt = 0;
+  if (!session) return;
+  if (!navigator.onLine) {
+    state.phase = "offline";
+    render();
+    return;
+  }
+  state.nextPollAt = now() + delay;
+  pollTimer = setTimeout(refresh, delay * 1000);
+  render();
 }
 
 async function refresh() {
@@ -55,6 +67,15 @@ async function refresh() {
   }
   if (current.busy) return;
   clearTimeout(pollTimer);
+  if (!navigator.onLine) {
+    state.phase = "offline";
+    state.nextPollAt = 0;
+    render();
+    return;
+  }
+  state.phase = "refreshing";
+  state.nextPollAt = 0;
+  render();
   current.busy = true;
   $("refreshBtn").disabled = true;
   const signal = current.controller.signal;
@@ -65,6 +86,7 @@ async function refresh() {
     state.members = members;
     state.lastSync = now();
     current.failures = 0;
+    state.phase = "synced";
     view.notice();
     render();
 
@@ -87,11 +109,13 @@ async function refresh() {
   } catch (error) {
     if (session !== current) return;
     current.failures++;
+    state.phase = navigator.onLine ? "retry" : "offline";
     view.notice("Sync failed. Timers are estimates until the next successful API update. " + error.message);
   } finally {
     current.busy = false;
     if (session === current) {
       $("refreshBtn").disabled = false;
+      if (!navigator.onLine) state.phase = "offline";
       const retry = Math.min(120, Math.max(30, state.interval) * 2 ** Math.min(current.failures - 1, 3));
       schedule(current.failures ? retry : state.interval);
     }
@@ -102,7 +126,7 @@ function resetDemo() {
   stopPolling();
   connectController?.abort();
   connectController = null;
-  Object.assign(state, demoData(), { mode: "demo", filter: "watch", lastSync: 0 });
+  Object.assign(state, demoData(), { mode: "demo", filter: "watch", lastSync: 0, nextPollAt: 0, phase: "demo" });
   alerts.reset();
   view.connection(false);
   view.notice();
@@ -140,7 +164,7 @@ async function handleConnect(event) {
     const watches = new Set(result.members.filter(member => state.savedWatches.has(member.id)).map(member => member.id));
     Object.assign(state, {
       members: result.members, war: result.war, watches, mode: "live",
-      filter: watches.size ? "watch" : "all", lastSync: now(),
+      filter: watches.size ? "watch" : "all", lastSync: now(), phase: "synced",
     });
     alerts.reset();
     view.connection(true);
@@ -191,6 +215,18 @@ $("soundBtn").addEventListener("click", async () => {
   }
 });
 
+function applyDensity() {
+  document.body.dataset.density = state.compact ? "compact" : "comfortable";
+  $("densityBtn").setAttribute("aria-pressed", String(state.compact));
+  view.set("densityBtn", state.compact ? "Comfortable" : "Compact");
+}
+$("densityBtn").addEventListener("click", () => {
+  state.compact = !state.compact;
+  applyDensity();
+  savePreferences(state);
+});
+applyDensity();
+
 $("pollInterval").value = state.interval;
 $("alertThreshold").value = state.threshold;
 $("pollInterval").addEventListener("change", event => {
@@ -208,11 +244,27 @@ $("disconnectBtn").addEventListener("click", () => {
   $("settingsDialog").close();
 });
 
-// Absolute timestamps avoid accumulated drift when a browser throttles its timers.
-render();
-setInterval(render, 1000);
+// Align local updates to whole seconds and avoid doing visual work in a hidden tab.
+// Absolute timestamps prevent drift even when the browser delays callbacks.
+function tick() {
+  render();
+  clearTimeout(tickTimer);
+  tickTimer = setTimeout(tick, 1000 - Date.now() % 1000 + 4);
+}
+tick();
+window.addEventListener("offline", () => {
+  if (!session) return;
+  clearTimeout(pollTimer);
+  state.nextPollAt = 0;
+  state.phase = "offline";
+  view.notice("Offline. Showing the last known roster and estimated hospital timers.");
+  render();
+});
+window.addEventListener("online", () => {
+  if (session && !session.busy) refresh();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;
   render();
-  if (session && now() - state.lastSync >= state.interval && !session.busy) refresh();
+  if (session && navigator.onLine && state.nextPollAt && now() >= state.nextPollAt && !session.busy) refresh();
 });

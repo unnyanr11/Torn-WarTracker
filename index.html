@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101319">
+<meta name="theme-color" content="#0d131a">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://api.torn.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Personal Torn ranked war roster and hospital countdown tracker.">
 <title>Warclock — Torn War Tracker</title>
 <link rel="stylesheet" href="./assets/styles.css">
 </head>
@@ -29,20 +32,24 @@
 <div class="intro">
 <div>
 <h1>War tracker</h1>
-<p>Monitor selected faction members and their hospital countdowns.</p>
+<p>Ranked war overview and your personal target watchlist.</p>
 </div>
 <div class="actions">
 <button id="soundBtn" aria-pressed="false">Sound off</button>
 <button id="refreshBtn">↻ Refresh</button>
 </div>
 </div>
-<div id="notice" class="notice" hidden role="status">
+<div id="notice" class="notice" hidden role="status"></div>
+<div class="sync-bar" aria-label="Data connection status">
+  <div class="sync-summary"><span class="sync-dot" id="syncDot" data-phase="demo" aria-hidden="true"></span><strong id="syncTitle">Demo data</strong><span id="syncText">Sample roster · local countdowns</span></div>
+  <div class="sync-next"><span id="nextSync">Connect to load your war</span></div>
 </div>
 <section class="war" aria-label="War overview">
 <div class="faction">
 <span class="label">Your faction</span>
 <strong id="yourFaction">Iron Vanguard</strong>
 <span class="score" id="yourScore">—</span>
+<progress class="score-meter own-meter" id="ownMeter" max="100" value="0" aria-label="Your faction share of recorded score" hidden></progress>
 </div>
 <div class="war-center">
 <span class="label" id="warLabel">War begins in</span>
@@ -53,39 +60,46 @@
 <span class="label">Opposing faction</span>
 <strong id="enemyFaction">Shadow Syndicate</strong>
 <span class="score" id="enemyScore">—</span>
+<progress class="score-meter enemy-meter" id="enemyMeter" max="100" value="0" aria-label="Opponent share of recorded score" hidden></progress>
 </div>
 </section>
 <div class="metrics">
 <div class="metric">
 <span class="label">Watched</span>
 <strong id="watchedCount">0</strong>
+<span class="metric-detail" id="rosterTotal">of 0 members</span>
 </div>
 <div class="metric ready">
 <span class="label">Ready now</span>
 <strong id="readyCount">0</strong>
+<span class="metric-detail">Reported status</span>
 </div>
 <div class="metric critical">
 <span class="label">Within 60 sec</span>
 <strong id="criticalCount">0</strong>
+<span class="metric-detail">Watched hospital timers</span>
 </div>
 <div class="metric next">
 <span class="label">Next hospital timer</span>
 <strong id="nextTimer">—</strong>
+<span class="metric-detail" id="nextName">No hospital timers</span>
 </div>
 </div>
 <section>
 <div class="section-head">
 <div>
 <h2>Target roster</h2>
-<p class="subtle">Sorted by shortest hospital time</p>
+<p class="subtle" id="rosterSummary">Sorted by shortest hospital time</p>
 </div>
 <div class="controls">
 <div class="tabs" role="group" aria-label="Roster filter">
 <button data-filter="watch" class="selected">Watchlist</button>
 <button data-filter="all">All members</button>
 <button data-filter="hospital">Hospital</button>
+<button data-filter="ready">Ready</button>
 </div>
-<input id="search" class="search" aria-label="Search players" placeholder="Search name or ID">
+<input id="search" type="search" class="search" aria-label="Search players" placeholder="Search name or ID">
+<button id="densityBtn" class="density" aria-pressed="false">Compact</button>
 </div>
 </div>
 <div class="panel">
@@ -108,7 +122,7 @@
 <span class="medium">≤15m</span>
 <span class="low">Later</span>
 </div>
-<span id="syncText">Sample data · local countdowns</span>
+<span>Hospital timers are estimates until the next API update.</span>
 </div>
 </section>
 </main>
@@ -131,7 +145,7 @@
 </dialog>
 <dialog id="settingsDialog">
 <h2>Tracker settings</h2>
-<p>API polling and alerts only run while the page is open.</p>
+<p>Polling and alerts run in your browser while this page is open. No backend or account database is used.</p>
 <label for="pollInterval">Refresh interval</label>
 <select id="pollInterval">
 <option value="15">15 seconds</option>

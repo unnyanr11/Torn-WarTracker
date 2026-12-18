@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 
 async function main() {
-  const { formatTimer, formatWarTimer, priority, rosterModel } = await import("../src/model.mjs");
+  const { formatTimer, formatWarTimer, priority, rosterModel, orderedRoster } = await import("../src/model.mjs");
   const { normalizeMembers, normalizeWars, TornApi } = await import("../src/api.mjs");
   for (const [seconds, expected] of [[1,"critical"],[15,"critical"],[16,"veryhigh"],[60,"veryhigh"],[61,"high"],[300,"high"],[301,"medium"],[900,"medium"],[901,"low"],[0,"critical"]]) {
     assert.equal(priority({state:"Hospital", until:1000+seconds}, 1000).key, expected);
@@ -28,6 +28,11 @@ async function main() {
   assert.equal(model.ready,1);
   assert.equal(model.critical,2);
   assert.equal(model.next,10);
+  assert.equal(model.nextName,"Shorter");
+  assert.equal(model.total,4);
+  assert.equal(rosterModel(members, watched, "ready", "", 1000).groups.ready.length,1);
+  assert.strictEqual(orderedRoster(members), orderedRoster(members));
+  assert.notStrictEqual(orderedRoster([...members]), orderedRoster(members));
   assert.equal(model.groups.other.length,0);
   assert.equal(rosterModel(members,watched,"all","short",1000).groups.hospital.length,1);
 
@@ -45,6 +50,8 @@ async function main() {
     calls++;
     assert.equal(url.origin, "https://api.torn.com");
     assert.equal(options.headers.Authorization, "ApiKey test-only");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.credentials, "omit");
     const value = url.pathname.endsWith("user/faction") ? {faction:{id:1,name:"Own"}} :
       url.pathname.endsWith("rankedwars") ? fixture :
       {members:[{id:42,name:"Example",status:{state:"Hospital",until:1050}}]};

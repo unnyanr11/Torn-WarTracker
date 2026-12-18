@@ -37,18 +37,31 @@ function createRow(id) {
 }
 
 function updateRow(ref, { member, priority: p, watched }) {
-  className(ref.element, "row " + p.key);
-  if (ref.element.dataset.priority !== p.key) ref.element.dataset.priority = p.key;
-  text(ref.avatar, member.name.slice(0, 2).toUpperCase());
-  text(ref.name, member.name);
-  text(ref.info, "#" + member.id + " · Lv " + (member.level ?? "—"));
-  text(ref.status, member.state);
+  // A member object belongs to one API snapshot. Static details need updating
+  // only when that snapshot changes, not on every countdown tick.
+  if (ref.member !== member) {
+    text(ref.avatar, member.name.slice(0, 2).toUpperCase());
+    text(ref.name, member.name);
+    text(ref.info, "#" + member.id + " · Lv " + (member.level ?? "—"));
+    text(ref.status, member.state);
+    attribute(ref.watch, "aria-label", "Watch " + member.name);
+    ref.member = member;
+  }
+  if (ref.priorityKey !== p.key || ref.priorityLabel !== p.label) {
+    className(ref.element, "row " + p.key);
+    ref.element.dataset.priority = p.key;
+    text(ref.priority, p.label);
+    ref.priorityKey = p.key;
+    ref.priorityLabel = p.label;
+  }
   text(ref.timer, p.left === null || p.key === "ready" ? "—" : formatTimer(p.left));
   text(ref.hint, p.key === "ready" ? "Available" : p.left === 0 ? "Awaiting sync" : p.left === null ? "No timer" : "remaining");
-  text(ref.priority, p.label);
-  className(ref.watch, "watch" + (watched ? " on" : ""));
-  attribute(ref.watch, "aria-pressed", watched);
-  text(ref.watch, watched ? "✓ Watching" : "+ Watch");
+  if (ref.watched !== watched) {
+    className(ref.watch, "watch" + (watched ? " on" : ""));
+    attribute(ref.watch, "aria-pressed", watched);
+    text(ref.watch, watched ? "✓ Watching" : "+ Watch");
+    ref.watched = watched;
+  }
 }
 
 export class Dashboard {
@@ -61,6 +74,7 @@ export class Dashboard {
   #empty = document.createElement("div");
   #reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   #toastTimer;
+  #lastWar;
 
   constructor() {
     for (const [key, label, tone] of GROUPS) {
@@ -104,23 +118,44 @@ export class Dashboard {
   }
 
   render(state, model, time) {
-    const { war, filter, mode, lastSync, interval } = state;
-    const { watched, ready, critical, next, groups } = model;
+    const { war, filter, mode, lastSync, interval, phase, nextPollAt } = state;
+    const { watched, ready, critical, next, nextName, total, groups } = model;
     this.set("watchedCount", watched);
     this.set("readyCount", ready);
     this.set("criticalCount", critical);
     this.set("nextTimer", next === null ? "—" : formatTimer(next));
-    this.set("yourFaction", war?.ours || "Your faction");
-    this.set("enemyFaction", war?.enemy || "Unknown");
-    this.set("yourScore", war?.ourScore != null ? "Score: " + war.ourScore : "—");
-    this.set("enemyScore", war?.enemyScore != null ? "Score: " + war.enemyScore : "—");
+    this.set("nextName", nextName || "No hospital timers");
+    this.set("rosterTotal", "of " + total + " members");
+    const shown = Object.values(groups).reduce((sum, rows) => sum + rows.length, 0);
+    this.set("rosterSummary", shown + " shown · shortest hospital time first");
+    if (this.#lastWar !== war) {
+      this.set("yourFaction", war?.ours || "Your faction");
+      this.set("enemyFaction", war?.enemy || "Unknown");
+      this.set("yourScore", war?.ourScore != null ? Number(war.ourScore).toLocaleString() + " pts" : "—");
+      this.set("enemyScore", war?.enemyScore != null ? Number(war.enemyScore).toLocaleString() + " pts" : "—");
+      const own = Number(war?.ourScore), enemy = Number(war?.enemyScore);
+      const sum = own + enemy, valid = Number.isFinite(sum) && sum > 0 && own >= 0 && enemy >= 0;
+      for (const [id, score] of [["ownMeter", own], ["enemyMeter", enemy]]) {
+        const meter = byId(id);
+        meter.hidden = !valid;
+        if (valid) meter.value = 100 * score / sum;
+      }
+      this.set("warDate", war?.start ? new Date(war.start * 1000).toLocaleString() : "No scheduled war detected");
+      this.#lastWar = war;
+    }
     const start = war?.start || 0;
     const ended = war?.end && war.end <= time;
     this.set("warLabel", ended ? "War ended" : !start ? "War start" : start > time ? "War begins in" : "Since war began");
     this.set("warTimer", ended ? "Finished" : start ? formatWarTimer(Math.abs(start - time)) : "Not known");
-    this.set("warDate", start ? new Date(start * 1000).toLocaleString() : "No scheduled war detected");
-    this.set("syncText", mode === "demo" ? "Sample data · local countdowns" :
-      "Last roster sync " + Math.max(0, time - lastSync) + "s ago · " + interval + "s refresh");
+    const title = { demo: "Demo data", synced: "Roster synced", refreshing: "Refreshing roster", retry: "Sync delayed", offline: "Offline" };
+    const label = title[phase] || title.demo;
+    const dot = byId("syncDot");
+    if (dot.dataset.phase !== phase) dot.dataset.phase = phase;
+    this.set("syncTitle", label);
+    this.set("syncText", mode === "demo" ? "Sample roster · local countdowns" : "Last update " + Math.max(0, time - lastSync) + "s ago");
+    this.set("nextSync", mode === "demo" ? "Connect to load your war" :
+      phase === "offline" ? "Waiting for connection" : phase === "refreshing" ? "Fetching from Torn" :
+      nextPollAt ? "Next refresh in " + formatTimer(Math.max(0, nextPollAt - time)) : interval + "s refresh");
 
     for (const button of this.#filters) {
       const selected = button.dataset.filter === filter;
@@ -174,7 +209,7 @@ export class Dashboard {
         const oldTop = before.get(id);
         if (oldTop === undefined) continue;
         const delta = oldTop - ref.element.getBoundingClientRect().top;
-        if (delta) ref.element.animate(
+        if (delta && ref.element.animate) ref.element.animate(
           [{ transform: "translateY(" + delta + "px)" }, { transform: "translateY(0)" }],
           { duration: 300, easing: "cubic-bezier(.2,.85,.25,1)" },
         );

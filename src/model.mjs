@@ -37,11 +37,31 @@ export function priority(member, time = now()) {
   return { key, label, rank: left, left };
 }
 
+// Hospital timestamps share the same clock; their relative order does not
+// change each second. Cache the ordered snapshot until the roster is replaced.
+const orderedSnapshots = new WeakMap();
+
+function orderRank(member) {
+  const status = member.state.toLowerCase();
+  if (status === "okay") return 0;
+  if (status === "hospital" && Number.isFinite(member.until) && member.until > 0) return member.until;
+  return Infinity;
+}
+
+export function orderedRoster(members) {
+  let ordered = orderedSnapshots.get(members);
+  if (!ordered) {
+    ordered = [...members].sort((a, b) =>
+      orderRank(a) - orderRank(b) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    orderedSnapshots.set(members, ordered);
+  }
+  return ordered;
+}
+
 export function rosterModel(members, watches, filter, query, time = now()) {
   const groups = { ready: [], hospital: [], other: [] };
-  const rows = members.map(member => ({ member, priority: priority(member, time), watched: watches.has(member.id) }));
-  rows.sort((a, b) => a.priority.rank - b.priority.rank || a.member.name.localeCompare(b.member.name));
-  let watched = 0, ready = 0, critical = 0, next = null;
+  const rows = orderedRoster(members).map(member => ({ member, priority: priority(member, time), watched: watches.has(member.id) }));
+  let watched = 0, ready = 0, critical = 0, next = null, nextName = null;
   const search = query.trim().toLowerCase();
   for (const row of rows) {
     const { member, priority: p } = row;
@@ -50,16 +70,17 @@ export function rosterModel(members, watches, filter, query, time = now()) {
       if (p.key === "ready") ready++;
       else if (p.left !== null) {
         if (p.left <= 60) critical++;
-        if (next === null || p.left < next) next = p.left;
+        if (next === null || p.left < next) { next = p.left; nextName = member.name; }
       }
     }
     if (filter === "watch" && !row.watched) continue;
     if (filter === "hospital" && member.state.toLowerCase() !== "hospital") continue;
+    if (filter === "ready" && p.key !== "ready") continue;
     if (search && !member.name.toLowerCase().includes(search) && !member.id.includes(search)) continue;
     const group = p.key === "ready" ? "ready" : p.left === null ? "other" : "hospital";
     groups[group].push(row);
   }
-  return { rows, groups, watched, ready, critical, next };
+  return { rows, groups, watched, ready, critical, next, nextName, total: members.length };
 }
 
 export function demoData(time = now()) {

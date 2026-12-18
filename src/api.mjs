@@ -55,10 +55,13 @@ export class TornApi {
     const response = await fetch(url, {
       headers: { Authorization: "ApiKey " + this.#key, Accept: "application/json" },
       signal: combined, cache: "no-store", referrerPolicy: "no-referrer",
+      credentials: "omit", redirect: "error",
     });
-    const data = await response.json();
-    if (!response.ok || data.error) {
-      throw new Error(data.error?.error || "Torn API returned HTTP " + response.status);
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error("Torn returned a non-JSON response (HTTP " + response.status + ")."); }
+    if (!response.ok || !data || data.error) {
+      throw new Error(data?.error?.error || "Torn API returned HTTP " + response.status);
     }
     return data;
   }

@@ -1,6 +1,6 @@
 # Warclock — Torn War Tracker
 
-A responsive, read-only personal dashboard for monitoring the hospital timers and status of selected Torn faction members. No gameplay automation, server, database, build step, or dependency installation is required.
+A responsive, read-only personal dashboard for monitoring the hospital timers and status of selected Torn faction members. No gameplay automation, application backend, database, build step, or dependency installation is required. A static host serves HTML, CSS and JavaScript only; the browser talks directly to Torn.
 
 ## Run it
 
@@ -14,7 +14,7 @@ Alternatively, deploy the repository as a static website with GitHub Pages or Ve
 
 The dashboard first opens with explicitly labelled fictional demo data. Select **Connect Torn API**, enter a Public Access API key and optionally provide the opponent's faction ID. Warclock attempts to detect the current ranked war and loads its opponent's member roster. Switch to All members to select players for your watchlist.
 
-Torn API v2 requests go only to `api.torn.com` using the Authorization header. The API key is held in memory while the page is open, never committed or stored in localStorage. Watched player IDs and settings are stored in your browser. Disconnecting returns to the demo. Reloading requires reconnecting.
+The page uses a Content Security Policy to limit scripts, styles and outbound requests. Torn API v2 requests go only to `api.torn.com` using the Authorization header. The API key is held in memory while the page is open, never committed or stored in localStorage. Watched player IDs and settings are stored in your browser. Disconnecting returns to the demo. Reloading requires reconnecting.
 
 ## Priority rules
 
@@ -29,12 +29,14 @@ Torn API v2 requests go only to `api.torn.com` using the Authorization header. T
 | Timer expired, API still reports Hospital | Check status |
 | Traveling, unavailable, or missing timer | Other |
 
-Rows automatically sort by the shortest hospital time. Ready and other-status players have separate sections. Timers are calculated from Unix timestamps and updated once per second locally; an expired live timer does not falsely mark a player as available.
+Rows automatically sort by the shortest hospital time. Sorting is cached for each immutable roster snapshot; local timer updates preserve row DOM nodes. A compact density preference and Ready filter make large rosters easier to scan. Ready and other-status players have separate sections. Timers are calculated from Unix timestamps and updated once per second locally; an expired live timer does not falsely mark a player as available.
 
 ## Refresh and alerts
 
 - Roster refresh: selectable 15, 30 or 60 seconds while the tab is open.
 - War score refresh: approximately once per minute during roster updates.
+- The live status strip shows the last update, next scheduled refresh, offline state and retry delays.
+- Offline polling pauses until the browser reconnects; hidden tabs skip visual updates.
 - Toggle sound and set a countdown threshold in Settings.
 - Motion respects the browser's reduced-motion preference.
 - Failed API requests show a warning and retry with bounded exponential backoff; the previous data is retained.
